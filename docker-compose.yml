@@ -1,0 +1,23 @@
+services:
+  frontend:
+    build: .
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+    environment:
+      - VITE_API_BASE_URL=https://music-discovery-api.localhost
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.music-discovery-admin.rule=Host(`music-discovery-admin.localhost`)"
+      - "traefik.http.routers.music-discovery-admin.entrypoints=websecure"
+      - "traefik.http.routers.music-discovery-admin.tls=true"
+      - "traefik.http.services.music-discovery-admin.loadbalancer.server.port=5173"
+    networks:
+      - proxy
+
+volumes:
+  node_modules:
+
+networks:
+  proxy:
+    external: true
