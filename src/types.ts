@@ -65,18 +65,3 @@ export interface FeedbackSubmitRequest {
   scope?: string | null;
   connection_type?: string | null;
 }
-
-export interface RecommendationsQuery {
-  seed_mbid: string;
-  relationship_types?: string;
-  artist_artist_relationship_types?: string;
-  expansion_depth?: number;
-  min_paths?: number;
-  limit?: number;
-  weight_path_count?: number;
-  weight_genre_affinity?: number;
-  weight_bridge_score?: number;
-  weight_obscurity?: number;
-  min_graph_results?: number;
-  max_listeners?: number;
-}

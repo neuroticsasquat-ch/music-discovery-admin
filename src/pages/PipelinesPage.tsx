@@ -5,29 +5,22 @@ import { useAsyncAction } from "../hooks/useAsyncAction";
 
 export function PipelinesPage() {
   const mbidResolution = useAsyncAction(pipelinesApi.runMbidResolution);
-  const generate = useAsyncAction(pipelinesApi.generateRecommendations);
-  const query = useAsyncAction(pipelinesApi.queryRecommendations);
+  const preview = useAsyncAction(pipelinesApi.previewWeeklySet);
 
-  const [numSeeds, setNumSeeds] = useState(5);
-  const [numAlsoExplore, setNumAlsoExplore] = useState(4);
-  const [seedMbid, setSeedMbid] = useState("");
+  const [userId, setUserId] = useState("");
+  const [week, setWeek] = useState("");
 
-  async function handleGenerate(event: FormEvent) {
+  async function handlePreview(event: FormEvent) {
     event.preventDefault();
-    await generate.run(numSeeds, numAlsoExplore);
-  }
-
-  async function handleQuery(event: FormEvent) {
-    event.preventDefault();
-    await query.run({ seed_mbid: seedMbid });
+    await preview.run(userId, week.trim() || undefined);
   }
 
   return (
     <div className="page">
       <h1>Pipelines</h1>
       <p className="muted">
-        These trigger work for the logged-in user only — there is no global/admin
-        pipeline trigger in the current backend.
+        Admin QA surfaces. MBID resolution runs for the logged-in user; the
+        weekly-set preview is superuser-only and can target any user.
       </p>
 
       <h2>MBID resolution</h2>
@@ -39,58 +32,38 @@ export function PipelinesPage() {
         <pre>{JSON.stringify(mbidResolution.data, null, 2)}</pre>
       )}
 
-      <h2>Generate recommendations</h2>
-      <form onSubmit={handleGenerate}>
-        <label>
-          Num seeds
-          <input
-            type="number"
-            min={1}
-            max={20}
-            value={numSeeds}
-            onChange={(e) => setNumSeeds(Number(e.target.value))}
-          />
-        </label>
-        <label>
-          Num also-explore
-          <input
-            type="number"
-            min={0}
-            max={10}
-            value={numAlsoExplore}
-            onChange={(e) => setNumAlsoExplore(Number(e.target.value))}
-          />
-        </label>
-        {generate.error && <p className="error">{generate.error}</p>}
-        <button type="submit" disabled={generate.loading}>
-          {generate.loading ? "Generating…" : "Generate"}
-        </button>
-      </form>
-      {generate.data !== undefined && (
-        <pre>{JSON.stringify(generate.data, null, 2)}</pre>
-      )}
-
-      <h2>Query recommendations (raw)</h2>
+      <h2>Preview weekly set</h2>
       <p className="muted">
-        Power-user form: requires an already-known artist MBID — there's no
-        name-search endpoint yet.
+        Superuser-only. Runs the exact weekly-set computation the precompute pass
+        runs and returns the album-level email payload <em>without persisting it</em> —
+        it never enters the user's recommendation history.
       </p>
-      <form onSubmit={handleQuery}>
+      <form onSubmit={handlePreview}>
         <label>
-          Seed artist MBID
+          User ID
           <input
-            value={seedMbid}
-            onChange={(e) => setSeedMbid(e.target.value)}
+            value={userId}
+            onChange={(e) => setUserId(e.target.value)}
             placeholder="e.g. 0f612317-71c9-4b98-95d1-1d4dc3b9d7f9"
             required
           />
         </label>
-        {query.error && <p className="error">{query.error}</p>}
-        <button type="submit" disabled={query.loading}>
-          {query.loading ? "Querying…" : "Query"}
+        <label>
+          Week (optional)
+          <input
+            value={week}
+            onChange={(e) => setWeek(e.target.value)}
+            placeholder="ISO week, e.g. 2026-W28 — defaults to current"
+          />
+        </label>
+        {preview.error && <p className="error">{preview.error}</p>}
+        <button type="submit" disabled={preview.loading}>
+          {preview.loading ? "Previewing…" : "Preview"}
         </button>
       </form>
-      {query.data !== undefined && <pre>{JSON.stringify(query.data, null, 2)}</pre>}
+      {preview.data !== undefined && (
+        <pre>{JSON.stringify(preview.data, null, 2)}</pre>
+      )}
     </div>
   );
 }

@@ -1,23 +1,19 @@
 import { apiFetch } from "./client";
-import type { RecommendationsQuery } from "../types";
 
 export function runMbidResolution(): Promise<unknown> {
   return apiFetch("/mbid-resolution/run", { method: "POST" });
 }
 
-export function generateRecommendations(
-  numSeeds: number,
-  numAlsoExplore: number,
+/** Superuser-only preview of a user's weekly-set email payload. Runs the exact
+ * precompute computation without persisting it (NEU-636), superseding the
+ * retired on-demand `POST /recommendations/generate`. `week` is an optional ISO
+ * week (e.g. "2026-W28"); when omitted the backend uses the current week. */
+export function previewWeeklySet(
+  userId: string,
+  week?: string,
 ): Promise<unknown> {
-  return apiFetch("/recommendations/generate", {
+  return apiFetch("/admin/weekly-set/preview", {
     method: "POST",
-    query: { num_seeds: numSeeds, num_also_explore: numAlsoExplore },
-  });
-}
-
-export function queryRecommendations(params: RecommendationsQuery): Promise<unknown> {
-  const { seed_mbid, ...rest } = params;
-  return apiFetch("/recommendations", {
-    query: { seed_mbid, ...rest },
+    query: { user_id: userId, week },
   });
 }
